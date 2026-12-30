@@ -5,3 +5,4 @@ __pycache__
 .env
 key.hex
 ft_otp.key
+test.png

@@ -7,10 +7,20 @@ import sys
 import hashlib
 import hmac
 import base64
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 from cryptography.fernet import Fernet, InvalidToken
 
-SECRET = b"garmont_assise_sur_un_caca_boudin"
+# 1. Product 64 hex chars
+# openssl rand -hex 32 | tr -d '\n' > key.hex
 
+# 2. parser args: save key / load key
+# 3. load dotenv aend get env, encode secret to hex than fernet save in ft_otp.key
+# 4. read ft_otp.key than generate HTOP and print
+
+
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 def parse_args():
     parser = argparse.ArgumentParser(
@@ -40,7 +50,8 @@ def generateHOTP(key, steps, return_digits=6):
 
 
 def make_fernet():
-    k = hashlib.sha256(SECRET).digest()
+    secret = os.environ.get("SECRET")
+    k = hashlib.sha256(secret.encode()).digest()
     return Fernet(base64.urlsafe_b64encode(k))
 
 
@@ -57,12 +68,12 @@ def save_key(path):
     with open(path, 'rb') as f:
         s = f.read().strip()
 
-    if len(s) < 64 or len(s) %2 or not re.fullmatch(r"[0-9a-fA-F]+", s):
+    if len(s) < 64 or len(s) %2 or not re.fullmatch(rb"[0-9a-fA-F]+", s):
         sys.exit("./ft_otp: error: key must be 64 hexadecimal characters.")
 
     with open("ft_otp.key", 'wb') as f:
-        f.write(make_fernet().encrypt(s.encode()))
-    print("Key was successfully saved in ft_otp.key.")    
+        f.write(make_fernet().encrypt(s))
+    print("Key was successfully saved in ft_otp.key.")
     
 
 def print_opt(key):
@@ -81,5 +92,9 @@ def main():
         key = load_key(args.k)
         print_opt(key)
 
+
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except OSError as e:
+        sys.exit(f"./ft_otp: error: {e}")

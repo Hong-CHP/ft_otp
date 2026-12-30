@@ -1,1 +1,5 @@
+.venv
+
+.env
 key.hex
+ft_otp.key

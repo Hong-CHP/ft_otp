@@ -80,8 +80,7 @@ def print_opt(key):
     x = 30
     t = (int(time.time()) - 0) // x
     
-    ret = generateHOTP(key, t)
-    print(ret)
+    return generateHOTP(key, t)
 
 
 def main():
@@ -90,7 +89,9 @@ def main():
         save_key(args.g)
     elif args.k:
         key = load_key(args.k)
-        print_opt(key)
+        ret = print_opt(key)
+        print(ret)
+        # generate_qrcode(ret)
 
 
 if __name__ == '__main__':
